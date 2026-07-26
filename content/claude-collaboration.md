@@ -1,10 +1,3 @@
-# Global Rules
-
-## Python Dependency Management
-
-- Always use `uv` for Python dependency management (installing packages, managing virtual environments, running scripts).
-- Only fall back to `conda` when `uv` is not suitable (e.g., packages that require conda-specific builds or non-Python dependencies best handled by conda).
-
 ## Codex Collaboration (shared scratchpad)
 
 A `codex` MCP server is registered (Codex CLI running GPT models). When the user asks to consult Codex, get a second opinion from GPT, or collaborate with Codex — or when a task explicitly calls for a planner/implementer split — use the codex MCP tools with this protocol:

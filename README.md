@@ -1,26 +1,28 @@
 # agent-config
 
-Shared configuration for the Claude Code ⇄ Codex two-agent setup, synced across machines.
+Configuration for the Claude Code ⇄ Codex two-agent setup: Codex (GPT) plans, Claude Code implements, and they communicate through a per-project scratchpad (`.agents/scratchpad.md`) so nothing needs to be relayed by hand.
 
-## What's here
-
-| File | Symlinked to | Purpose |
-|------|--------------|---------|
-| `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Global rules for Claude Code, including the Codex collaboration protocol |
-| `claude/commands/codex.md` | `~/.claude/commands/codex.md` | `/codex` slash command: Codex plans, Claude implements |
-| `codex/AGENTS.md` | `~/.codex/AGENTS.md` | Codex's side of the shared-scratchpad protocol |
-
-The two agents collaborate through `.agents/scratchpad.md` in each project (gitignored), so no manual copy-paste between them is needed. Codex is exposed to Claude Code as an MCP server (`codex mcp-server`).
+This repo does **not** mirror any machine's config files. It carries the canonical content plus instructions for an agent to configure a machine itself.
 
 ## Setup on a new machine
 
-```sh
-gh repo clone notoookay/agent-config ~/github/agent-config
-~/github/agent-config/install.sh
+Clone the repo, then tell your agent (Claude Code or Codex) to do the rest:
+
+```
+gh repo clone notoookay/agent-config
 ```
 
-The script symlinks the files into place (backing up any existing ones as `*.bak`) and registers the `codex` MCP server with Claude Code at user scope.
+> Follow the instructions in agent-config/SETUP.md to set up this machine.
 
-## Editing
+The agent merges the content into `~/.claude/CLAUDE.md`, `~/.claude/commands/codex.md`, and `~/.codex/AGENTS.md`, and registers the `codex` MCP server — without touching unrelated local config.
 
-Edit the files here (or through their symlinks), then commit and push. On other machines, `git pull` picks up the changes immediately — no re-install needed.
+## Layout
+
+- [`SETUP.md`](SETUP.md) — step-by-step instructions addressed to the agent
+- [`content/claude-collaboration.md`](content/claude-collaboration.md) — collaboration protocol section for Claude's global `CLAUDE.md`
+- [`content/codex-command.md`](content/codex-command.md) — the `/codex` slash command
+- [`content/codex-agents.md`](content/codex-agents.md) — Codex's side of the protocol, for its global `AGENTS.md`
+
+## Updating
+
+Edit the files under `content/`, push, then on other machines pull and re-run the SETUP.md instructions — they're idempotent.
