@@ -15,7 +15,7 @@ The two agents collaborate through `.agents/scratchpad.md` in each project (giti
 ## Setup on a new machine
 
 ```sh
-git clone git@github.com:notoookay/agent-config.git ~/github/agent-config
+gh repo clone notoookay/agent-config ~/github/agent-config
 ~/github/agent-config/install.sh
 ```
 
