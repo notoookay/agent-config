@@ -24,7 +24,11 @@ Copy [`content/codex-command.md`](content/codex-command.md) to `~/.claude/comman
 
 Merge the contents of [`content/codex-agents.md`](content/codex-agents.md) into `~/.codex/AGENTS.md`, using the same merge rules as step 2 (the marker section here is `# Agent Collaboration: Shared Scratchpad with Claude Code`).
 
-## 5. Register Codex as an MCP server for Claude Code
+## 5. Codex `/cc` custom prompt
+
+Copy [`content/codex-cc-prompt.md`](content/codex-cc-prompt.md) to `~/.codex/prompts/cc.md` (create the directory if needed). Overwriting is fine here — this whole file belongs to this setup. In Codex CLI it's invoked as `/prompts:cc <task>`.
+
+## 6. Register Codex as an MCP server for Claude Code
 
 Check with `claude mcp get codex`; if not registered, run:
 
@@ -34,6 +38,6 @@ claude mcp add -s user codex -- codex mcp-server
 
 Then verify it connects with `claude mcp list`.
 
-## 6. Report
+## 7. Report
 
 Tell the user what was created, merged, or skipped, and remind them to restart any running Claude Code session to pick up the MCP server.

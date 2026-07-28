@@ -14,7 +14,7 @@ gh repo clone notoookay/agent-config
 
 > Follow the instructions in agent-config/SETUP.md to set up this machine.
 
-The agent merges the content into `~/.claude/CLAUDE.md`, `~/.claude/commands/codex.md`, and `~/.codex/AGENTS.md`, and registers the `codex` MCP server — without touching unrelated local config.
+The agent merges the content into `~/.claude/CLAUDE.md`, `~/.claude/commands/codex.md`, `~/.codex/AGENTS.md`, and `~/.codex/prompts/cc.md`, and registers the `codex` MCP server — without touching unrelated local config.
 
 ## Layout
 
@@ -22,6 +22,7 @@ The agent merges the content into `~/.claude/CLAUDE.md`, `~/.claude/commands/cod
 - [`content/claude-collaboration.md`](content/claude-collaboration.md) — collaboration protocol section for Claude's global `CLAUDE.md`
 - [`content/codex-command.md`](content/codex-command.md) — the `/codex` slash command
 - [`content/codex-agents.md`](content/codex-agents.md) — Codex's side of the protocol, for its global `AGENTS.md`
+- [`content/codex-cc-prompt.md`](content/codex-cc-prompt.md) — Codex's `/prompts:cc` custom prompt (mirror of `/codex`)
 
 ## Updating
 
