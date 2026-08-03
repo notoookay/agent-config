@@ -1,12 +1,12 @@
 # Setup Instructions (for the agent)
 
-You are an AI coding agent configuring this machine for Claude Code ⇄ Codex collaboration: Codex (GPT) acts as planner, Claude Code as implementer, and they communicate through a per-project scratchpad file (`.agents/scratchpad.md`) instead of through the user.
+You are an AI coding agent configuring this machine for visible, two-way Claude Code ⇄ Codex collaboration. Either agent can drive the other's interactive CLI through tmux, and they communicate durable context through a per-project scratchpad (`.agents/scratchpad.md`) instead of through the user.
 
 Perform these steps. Every step must be **idempotent and non-destructive**: merge into existing files, never overwrite unrelated content, and skip anything already in place.
 
 ## 1. Check prerequisites
 
-Verify both CLIs are installed: `claude --version` and `codex --version`. If one is missing, tell the user how to install it and stop — don't attempt installation without their consent. (Note: `codex login` is also needed once per machine, which only the user can do.)
+Verify all three commands are installed: `claude --version`, `codex --version`, and `tmux -V`. If one is missing, tell the user how to install it and stop — don't attempt installation without their consent. Authentication for both agent CLIs must also be completed by the user once per machine.
 
 ## 2. Claude global instructions
 
@@ -28,16 +28,16 @@ Merge the contents of [`content/codex-agents.md`](content/codex-agents.md) into 
 
 Copy [`content/codex-cc-prompt.md`](content/codex-cc-prompt.md) to `~/.codex/prompts/cc.md` (create the directory if needed). Overwriting is fine here — this whole file belongs to this setup. In Codex CLI it's invoked as `/prompts:cc <task>`.
 
-## 6. Register Codex as an MCP server for Claude Code
+## 6. Optionally register Codex as an MCP server for Claude Code
 
-Check with `claude mcp get codex`; if not registered, run:
+The normal transport is tmux. Ask whether the user also wants an MCP fallback. Only when they agree, check with `claude mcp get codex`; if it is not registered, run:
 
 ```sh
 claude mcp add -s user codex -- codex mcp-server
 ```
 
-Then verify it connects with `claude mcp list`.
+Then verify it connects with `claude mcp list`. Do not alter other MCP registrations.
 
 ## 7. Report
 
-Tell the user what was created, merged, or skipped, and remind them to restart any running Claude Code session to pick up the MCP server.
+Tell the user what was created, merged, or skipped. If MCP was registered, remind them to restart running Claude Code sessions. Show the read-only watch command: `tmux attach -r -t <session-name>`.

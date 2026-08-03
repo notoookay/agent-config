@@ -1,22 +1,39 @@
-## Codex Collaboration (shared scratchpad)
+## Codex Collaboration (tmux and shared scratchpad)
 
-A `codex` MCP server is registered (Codex CLI running GPT models). When the user asks to consult Codex, get a second opinion from GPT, or collaborate with Codex — or when a task explicitly calls for a planner/implementer split — use the codex MCP tools with this protocol:
+When the user asks you to consult, review with, or delegate work to Codex, drive one persistent Codex CLI session in tmux. The user may watch that session, and neither agent should require the user to relay prompts.
 
-- Codex is the planner/analyst; you (Claude) are the implementer. Communicate through the shared scratchpad, `.agents/scratchpad.md` at the project root — the user should never have to relay information between agents.
-- Create the scratchpad if missing (and gitignore `.agents/` in git repos). Seed it with the task statement and relevant context (file paths, constraints, what you've learned from the codebase).
-- **Read the whole scratchpad before writing.** Append entries under a heading `## [claude] <topic>`; Codex uses `## [codex] ...`. Never rewrite the other agent's entries.
-- When calling the codex tool, keep the prompt short: point Codex at the scratchpad ("read .agents/scratchpad.md, then …") rather than pasting context into the prompt. Codex has its own instructions for this protocol in its global AGENTS.md.
-- **Keep one Codex thread for the whole collaboration.** The `codex` tool *opens* a thread and returns its id (`threadId`; older builds call it `conversationId`); every follow-up goes through `codex-reply` with that id, so Codex still has the earlier exchange in context. Calling `codex` again mid-task throws that context away.
-- Record the id in an `## agents` block at the top of the scratchpad, and check that block before calling Codex — including at the start of a later session, where resuming the recorded thread is the default:
+### Shared record
 
-  ```
+- Use `.agents/scratchpad.md` at the project root. Create it when missing and add `.agents/` to `.gitignore` in a Git repository.
+- Read the entire scratchpad before contributing. Append under `## [claude] <topic>`; Codex uses `## [codex] <topic>`. Never rewrite another entry.
+- Record tasks, decisions, constraints, code references, questions, and completion status. Use `@codex` and `@claude` for questions.
+- Keep this block at the top. It is the only content updated in place:
+
+  ```text
   ## agents
-  - codex thread: <id>
+  - codex thread: <id-or-name>
+  - codex tmux: <session-name>
   - claude session: <id>
+  - claude tmux: <session-name>
   ```
 
-  This block is the one part of the scratchpad that is updated in place; everything else stays append-only. Open a new thread only when there is no recorded id, the recorded id no longer resolves (e.g. the MCP server restarted), or the task has genuinely changed — then overwrite the id.
-- Because the thread persists, follow-up prompts can be short and incremental ("see my latest [claude] entry in the scratchpad"); don't re-state context Codex already has.
-- Codex needs a sandbox mode that allows writing to append to the scratchpad (workspace-write). If it ran read-only, copy its response into the scratchpad yourself so the record stays complete.
-- Address questions between agents with `@codex` / `@claude` markers in scratchpad entries, and check for questions addressed to you on each read.
-- Record final decisions and implementation status in the scratchpad so a later session of either agent can resume the collaboration.
+### Drive Codex through tmux
+
+1. Choose a stable, shell-safe tmux name derived from the repository, ending in `-codex`. Reuse the recorded `codex tmux` value when present.
+2. Check it with `tmux has-session -t <name>`. If it exists, inspect it before sending input. If it is gone, start Codex from the project root and wait until the interactive prompt is ready:
+   - Resume a recorded thread: `tmux new-session -d -s <name> -c <project-root> 'codex resume <id-or-name>'`
+   - Start a new thread: `tmux new-session -d -s <name> -c <project-root> 'codex --sandbox workspace-write --ask-for-approval on-request'`
+3. For a new thread, send `/rename <stable-chat-name>`, then record that name as `codex thread`. A UUID shown by `/status` may be recorded instead.
+4. Put substantive context in the scratchpad. Send only a short literal prompt, then Enter as a separate command:
+
+   ```sh
+   tmux send-keys -t <name> -l -- 'Read .agents/scratchpad.md in full, respond to the latest @codex request, and append your result.'
+   tmux send-keys -t <name> Enter
+   ```
+
+5. Monitor without taking focus using `tmux capture-pane -pt <name> -S -200`. Confirm that the turn is complete before sending another prompt. Handle any approval or clarification explicitly; never bypass safeguards just to keep automation moving.
+6. Review Codex's scratchpad entry and output, append your response, and continue in the same tmux and Codex thread.
+
+Tell the user they can watch with `tmux attach -r -t <name>` and detach with `Ctrl-b`, then `d`. Read-only attachment prevents competing keyboard input. Leave the session alive unless the user asks to close it.
+
+If tmux is unavailable and a `codex` MCP server is configured, MCP may be used as a fallback. Reuse its returned `threadId` with `codex-reply`; do not start a fresh thread for each exchange.

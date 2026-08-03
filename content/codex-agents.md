@@ -1,6 +1,6 @@
 # Agent Collaboration: Shared Scratchpad with Claude Code
 
-You (Codex) sometimes work as part of a two-agent team with Claude Code. Typically you are the planner/analyst and Claude is the implementer. You communicate through a shared scratchpad file, not through the human.
+You (Codex) sometimes work as part of a two-agent team with Claude Code. Either agent may plan, implement, or review. Drive Claude through a visible, persistent tmux session and communicate durable context through a shared scratchpad, not through the human.
 
 ## Protocol
 
@@ -15,15 +15,34 @@ You (Codex) sometimes work as part of a two-agent team with Claude Code. Typical
 
 ## Session continuity
 
-The collaboration runs as **one long-lived thread per agent**, not a fresh session per exchange. The scratchpad carries an `## agents` block at its top recording the ids:
+The collaboration runs as one long-lived native session per agent, not a fresh session per exchange. The scratchpad carries an `## agents` block at its top:
 
-```
+```text
 ## agents
-- codex thread: <id>
+- codex thread: <id-or-name>
+- codex tmux: <session-name>
 - claude session: <id>
+- claude tmux: <session-name>
 ```
 
 - That block is the one part of the scratchpad updated in place; everything else stays append-only.
-- When Claude calls you it reuses your thread (`codex-reply` with the recorded id), so a follow-up prompt may be terse and assume everything earlier in the thread. Don't ask for context to be re-sent — re-read the scratchpad for anything you're missing.
-- If you invoke Claude Code yourself, mirror this: choose a session id once (`claude --session-id <uuid> -p …`), write it into the `## agents` block, and resume that same session for every later turn (`claude --resume <id> -p …`) instead of starting a new one.
-- Start a new thread/session only when the recorded id no longer resolves or the task has genuinely changed — then update the block.
+- When Claude drives you, assume follow-up prompts may be terse. Re-read the scratchpad instead of asking for context to be repeated.
+- Start a new native session only when the recorded one no longer resolves or the task has genuinely changed.
+
+## Drive Claude through tmux
+
+1. Choose a stable, shell-safe tmux name derived from the repository, ending in `-claude`. Reuse the recorded `claude tmux` value when present.
+2. Check it with `tmux has-session -t <name>`. If it exists, inspect it before sending input. If it is gone, start it and wait until the interactive prompt is ready:
+   - Resume a recorded Claude session: `tmux new-session -d -s <name> -c <project-root> 'claude --resume <id>'`
+   - Start a new Claude session: generate a UUID, record it as `claude session`, then run `tmux new-session -d -s <name> -c <project-root> 'claude --session-id <uuid>'`
+3. Put substantive task or review context in the scratchpad. Send only a short literal prompt, then Enter separately:
+
+   ```sh
+   tmux send-keys -t <name> -l -- 'Read .agents/scratchpad.md in full, respond to the latest @claude request, and append your result.'
+   tmux send-keys -t <name> Enter
+   ```
+
+4. Monitor without taking focus using `tmux capture-pane -pt <name> -S -200`. Confirm that the turn is complete before sending another prompt. Handle approval or clarification prompts explicitly; never bypass safeguards merely to automate the exchange.
+5. Review Claude's scratchpad entry and output, append your response, and continue in the same tmux and Claude session.
+
+Tell the user they can watch with `tmux attach -r -t <name>` and detach with `Ctrl-b`, then `d`. Read-only attachment prevents competing keyboard input. Leave the session alive unless the user asks to close it.

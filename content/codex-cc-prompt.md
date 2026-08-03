@@ -1,5 +1,5 @@
 ---
-description: Collaborate with Claude Code via the shared scratchpad — you plan, Claude implements
+description: Collaborate with Claude Code in a visible tmux session using the shared scratchpad
 argument-hint: <task>
 ---
 
@@ -7,8 +7,9 @@ The user wants you to collaborate with Claude Code on this task, following the s
 
 Task: $ARGUMENTS
 
-1. Read `.agents/scratchpad.md` in full if it exists — pick up prior context and answer any `@codex` questions in your entry. Create it if missing (and gitignore `.agents/` in git repos). Keep an `## agents` block at the top recording `- codex thread: <id>` and `- claude session: <id>`; it is updated in place while the rest of the file stays append-only.
-2. Gather enough local context to scope the task, then append a `## [codex] <topic>` entry: your plan with ordered steps, key decisions and their reasoning, risks/edge cases, and any questions for `@claude`. Reference code by file path and line rather than pasting blocks.
-3. Keep the plan concrete enough that Claude can implement it without asking you to re-derive context.
-4. In chat, summarize what you added and tell the user the plan is ready — they can pick it up in Claude Code (e.g. `/codex` there, or just ask Claude to read the scratchpad and implement).
-5. If you drive Claude Code yourself rather than handing off, reuse one session: `claude --session-id <uuid> -p …` the first time, `claude --resume <id> -p …` after that, with the id recorded in the `## agents` block.
+1. Read `.agents/scratchpad.md` in full if it exists. Create it if missing and add `.agents/` to `.gitignore` in a Git repository. Maintain the `## agents` block defined in your global AGENTS.md.
+2. Gather enough local context, then append a `## [codex] <topic>` entry with the task, an actionable plan or review request, relevant paths and constraints, risks, and questions for `@claude`.
+3. Following the tmux protocol in your global AGENTS.md, start or resume the recorded Claude tmux and native session. Record both values in the agents block.
+4. Send Claude a short prompt to read the scratchpad and respond there. Tell the user the tmux session name and read-only watch command.
+5. Monitor until Claude finishes or needs input. Review its code and scratchpad entry yourself; run appropriate checks, append findings, and send follow-ups through the same tmux session.
+6. Stop after the requested outcome is complete or user review is required. Summarize the result and record completion status in the scratchpad. Leave the tmux session alive unless the user asks to close it.
