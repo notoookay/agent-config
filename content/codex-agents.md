@@ -34,7 +34,8 @@ The collaboration runs as one long-lived native session per agent, not a fresh s
 1. Choose a stable, shell-safe tmux name derived from the repository, ending in `-claude`. Reuse the recorded `claude tmux` value when present.
 2. Check it with `tmux has-session -t <name>`. If it exists, inspect it before sending input. If it is gone, start it and wait until the interactive prompt is ready:
    - Resume a recorded Claude session: `tmux new-session -d -s <name> -c <project-root> 'claude --resume <id>'`
-   - Start a new Claude session: generate a UUID, record it as `claude session`, then run `tmux new-session -d -s <name> -c <project-root> 'claude --session-id <uuid>'`
+   - Start a new Claude session: generate a UUID, record it as `claude session`, then run `tmux new-session -d -s <name> -c <project-root> 'claude --permission-mode auto --session-id <uuid>'`
+   - Always use `--permission-mode auto` for a new Claude session. Never use `--dangerously-skip-permissions` or `--permission-mode bypassPermissions`.
 3. Put substantive task or review context in the scratchpad. Send only a short literal prompt, then Enter separately:
 
    ```sh
