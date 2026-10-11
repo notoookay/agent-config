@@ -2,7 +2,7 @@
 
 Configuration for visible, two-way Claude Code ⇄ Codex collaboration. Either agent can drive the other through a persistent tmux session while both exchange durable context through a per-project scratchpad (`.agents/scratchpad.md`). The user can watch the peer agent work without relaying prompts by hand.
 
-This repo does **not** mirror any machine's config files. It carries the canonical content plus instructions for an agent to configure a machine itself.
+The `content/` directory is not a mirror of any machine's config files: it carries the canonical collaboration content plus instructions for an agent to configure a machine itself. The `instructions/` directory holds wenyang's full global agent instructions (reply language, work pacing, git rules, comment and docstring conventions, and the collaboration protocol) as a reference copy of `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`.
 
 ## Setup on a new machine
 
@@ -38,6 +38,8 @@ Detach with `Ctrl-b`, then `d`. The controlling agent leaves the tmux session al
 - [`content/codex-command.md`](content/codex-command.md) — Claude's `/codex` collaboration command
 - [`content/codex-agents.md`](content/codex-agents.md) — Codex's tmux controller and scratchpad protocol
 - [`content/codex-cc-prompt.md`](content/codex-cc-prompt.md) — Codex's `/prompts:cc` collaboration prompt
+- [`instructions/claude/CLAUDE.md`](instructions/claude/CLAUDE.md) — full global instructions for Claude Code (`~/.claude/CLAUDE.md`)
+- [`instructions/codex/AGENTS.md`](instructions/codex/AGENTS.md) — full global instructions for Codex (`~/.codex/AGENTS.md`), minus machine-specific sections
 
 ## Updating
 
